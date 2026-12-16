@@ -12,7 +12,7 @@ import {
 const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const ID = "thor#nba/autopsy";
 
-Deno.test("thor#nba/autopsy happy (synthetic): free, the night's results and the summary by reason", async () => {
+Deno.test("thor#nba/autopsy happy (synthetic): $0.002, the night's results and the summary by reason", async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(
         `${fixturesDir}synthetic-night-autopsy-ok.json`,
@@ -32,7 +32,10 @@ Deno.test("thor#nba/autopsy happy (synthetic): free, the night's results and the
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.usage, {
+        credits: { default: 0.002 },
+        evidence: { CALL: 1 },
+    });
     const output = result.output as Record<string, unknown>;
     assertEquals(output.date, "2026-12-14");
     const data = output.data as Record<string, unknown>[];

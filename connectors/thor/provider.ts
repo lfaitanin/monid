@@ -12,9 +12,10 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * usual minutes or a blowout, foul trouble, an early exit or overtime decided
  * the result.
  *
- * Billing: FREE for its first month in the catalog; a follow-up change
- * moves it to a flat PER_CALL $0.002 in one USD pool. Thor's responses
- * carry no usage receipt, so there is no vendor meter to consolidate.
+ * Billing: free for the first month in the catalog, now one USD pool, a
+ * flat PER_CALL rate on every endpoint. Thor's
+ * responses carry no usage receipt, so there is no consolidate and the
+ * derived fold settles.
  */
 export default defineProvider({
     name: "thor",
@@ -42,8 +43,11 @@ export default defineProvider({
     request: { baseUrl: "https://thor-api.nbabethor.com" },
     timeouts: { requestMs: 15_000, runMs: 20_000 },
     usage: {
-        // FREE for the launch month; becomes PER_CALL $0.002 (one USD
-        // `default` pool) in a follow-up change — a MODEL change.
-        model: { kind: UsageModelKind.FREE },
+        credits: { default: { label: "US dollars" } },
+        model: {
+            kind: UsageModelKind.PER_CALL,
+            label: "call",
+            consumes: { credit: "default", amount: 0.002 },
+        },
     },
 });

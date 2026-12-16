@@ -12,7 +12,7 @@ import {
 const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const ID = "thor#nba/scanner";
 
-Deno.test("thor#nba/scanner happy (synthetic): free, one row per player", async () => {
+Deno.test("thor#nba/scanner happy (synthetic): $0.002, one row per player", async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(
         `${fixturesDir}synthetic-scanner-ok.json`,
@@ -25,7 +25,10 @@ Deno.test("thor#nba/scanner happy (synthetic): free, one row per player", async 
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.usage, {
+        credits: { default: 0.002 },
+        evidence: { CALL: 1 },
+    });
     const data = (result.output as Record<string, Record<string, unknown>[]>)
         .data;
     assertEquals(data.length, 2);

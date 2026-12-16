@@ -11,7 +11,7 @@ import {
 const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 const ID = "thor#nba/players/{id}/hit-rates";
 
-Deno.test("thor#nba/players/{id}/hit-rates happy (synthetic): free, one window per market", async () => {
+Deno.test("thor#nba/players/{id}/hit-rates happy (synthetic): $0.002, one window per market", async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(
         `${fixturesDir}synthetic-hit-rates-ok.json`,
@@ -27,7 +27,10 @@ Deno.test("thor#nba/players/{id}/hit-rates happy (synthetic): free, one window p
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.usage, {
+        credits: { default: 0.002 },
+        evidence: { CALL: 1 },
+    });
     const data = (result.output as Record<string, Record<string, unknown>[]>)
         .data;
     assertEquals(data.length, 1);

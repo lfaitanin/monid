@@ -11,7 +11,7 @@ import {
 
 const fixturesDir = fromFileUrl(new URL("../../fixtures/", import.meta.url));
 
-Deno.test("thor: provider wire form, free at launch — no vendor meter", async () => {
+Deno.test("thor: provider wire form, one USD pool, flat per call", async () => {
     const bundle = await testBundle();
     assertEquals(
         bundle.endpoints["thor#nba/players/{id}/autopsy"].request.url,
@@ -30,7 +30,7 @@ Deno.test("thor: provider wire form, free at launch — no vendor meter", async 
     }
 });
 
-Deno.test("thor#nba/players/{id}/autopsy happy (synthetic): free, the record and the reasons", async () => {
+Deno.test("thor#nba/players/{id}/autopsy happy (synthetic): $0.002, the record and the reasons", async () => {
     const unit = await testSealedUnit("thor#nba/players/{id}/autopsy");
     const fixture = await loadFixture(
         `${fixturesDir}synthetic-autopsy-ok.json`,
@@ -46,7 +46,10 @@ Deno.test("thor#nba/players/{id}/autopsy happy (synthetic): free, the record and
     });
     assertEquals(result.httpStatus, 200);
     assertEquals(result.isProviderError, false);
-    assertEquals(result.usage, { credits: {}, evidence: {} });
+    assertEquals(result.usage, {
+        credits: { default: 0.002 },
+        evidence: { CALL: 1 },
+    });
     const data =
         (result.output as Record<string, Record<string, unknown>>).data;
     assertEquals(data.games, 3);
